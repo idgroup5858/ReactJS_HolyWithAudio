@@ -1,0 +1,214 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: 'Amiri Quran', 'Scheherazade New', serif;
+
+  /* Yorug' rejim qiymatlari — qorong'i rejimda :root.dark ostida qayta yoziladi */
+  --color-bg: #f6f6f7;
+  --color-surface: #ffffff;
+  --color-surface-2: #f0f0f2;
+  --color-line: #e3e3e7;
+  --color-ink: #17181b;
+  --color-ink-soft: #55565e;
+  --color-ink-faint: #9b9ca5;
+  --color-accent: #157c85;
+  --color-accent-hover: #10646c;
+  --color-accent-soft: #e4f2f3;
+
+  /* Yagona burchak radiusi — kartalar, tugmalar, tablar, inputlar hammasi rounded-md.
+     Doira shaklidagi belgilar (nuqta, progress chizig'i) bundan mustasno. */
+  --radius-md: 0.375rem;
+
+  --animate-rise: rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-fade: fade 0.25s ease-out both;
+  --animate-collapse-open: collapse-open 0.2s ease-out both;
+  --animate-collapse-close: collapse-close 0.2s ease-in both;
+}
+
+/* O'qish matni o'lchamlari — Sozlamalar bo'limidan boshqariladi (1 = standart) */
+:root {
+  --arabic-scale: 1;
+  --uz-scale: 1;
+}
+
+:root.dark {
+  --color-bg: #0f1012;
+  --color-surface: #1c1d21;
+  --color-surface-2: #26272c;
+  --color-line: #2c2d34;
+  --color-ink: #f2f2f4;
+  --color-ink-soft: #a0a1aa;
+  --color-ink-faint: #6e6f79;
+  --color-accent: #4ec3cc;
+  --color-accent-hover: #6ad3db;
+  --color-accent-soft: #14343a;
+}
+
+/* Sura sarlavhalari uchun KFGQPC xattotlik shrifti: "018 surah" → «سورة الكهف» */
+@font-face {
+  font-family: 'surah-names';
+  src: url('/fonts/surah-names/sura_names.woff2') format('woff2');
+  font-display: block;
+}
+
+/* Hadislar arabchasi — KFGQPC Uthmanic Hafs (Madina mushafi xati) */
+@font-face {
+  font-family: 'KFGQPC Hafs';
+  src: url('/fonts/uthmanic-hafs/UthmanicHafs1Ver18.woff2') format('woff2');
+  font-display: swap;
+  /* Arabcha vergul, nuqtali vergul va so'roq belgisi (U+060C, U+061B, U+061F) bu shriftda
+     Qur'on oyat ornamenti sifatida chizilgan — ular zaxira shriftdan olinadi */
+  unicode-range:
+    U+0020, U+0030-0039, U+005B, U+005D, U+0600-060B, U+060D-061A, U+061C-061E, U+0620-06FF,
+    U+25CC;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Collapse: balandlik grid qatori orqali o'zgaradi (0fr — yopiq, 1fr — to'liq) */
+@keyframes collapse-open {
+  from {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  to {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+}
+
+@keyframes collapse-close {
+  from {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  to {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, var(--color-accent) 25%, transparent);
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background-color: var(--color-line);
+  }
+
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+@layer components {
+  /* Oyat arabchasi */
+  .txt-arabic {
+    font-size: calc(27px * var(--arabic-scale));
+    line-height: 2.3;
+  }
+
+  /* Oyat bo'yicha rejim: sahifa rejimidagi KFGQPC mushaf shriftida */
+  .txt-mushaf-ayah {
+    font-size: calc(30px * var(--arabic-scale));
+  }
+
+  /* Uzluksiz (mushaf uslubidagi) arabcha oqim matni */
+  .txt-arabic-flow {
+    font-size: calc(26px * var(--arabic-scale));
+  }
+
+  /* O'zbekcha tarjima. O'zbekcha matnlar Word'dagi kabi sahifa kengligi bo'ylab tekislanadi */
+  .txt-uz {
+    font-size: calc(17px * var(--uz-scale));
+    line-height: 1.9;
+    text-align: justify;
+  }
+
+  /* Kitob matni ichidagi sarlavhalar — tarjima bilan birga kattalashadi */
+  .txt-uz-heading {
+    font-size: calc(18px * var(--uz-scale));
+    line-height: 1.5;
+  }
+
+  /* Transkripsiya, tafsir kabi ikkinchi darajali matnlar */
+  .txt-uz-sub {
+    font-size: calc(14px * var(--uz-scale));
+    line-height: 1.75;
+    text-align: justify;
+  }
+
+  @media (min-width: 640px) {
+    .txt-arabic {
+      font-size: calc(30px * var(--arabic-scale));
+    }
+
+    .txt-arabic-flow {
+      font-size: calc(30px * var(--arabic-scale));
+    }
+  }
+}
+
+@utility arabic {
+  font-family: var(--font-arabic);
+  direction: rtl;
+  text-align: right;
+  line-height: 2.3;
+}
+
+/* Hadis arabchasi: .arabic bilan bir xil, faqat shrifti KFGQPC Hafs */
+@utility arabic-hadith {
+  font-family: 'KFGQPC Hafs', var(--font-arabic);
+  direction: rtl;
+  text-align: right;
+  line-height: 2.3;
+}
+
+/* Mushaf sahifasi: satrlar markazda, quron beti kabi */
+@utility mushaf {
+  font-family: var(--font-arabic);
+  direction: rtl;
+  text-align: center;
+  line-height: 2.6;
+  word-spacing: 0.1em;
+}
